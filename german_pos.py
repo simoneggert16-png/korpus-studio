@@ -57,8 +57,10 @@ PRONOMEN = {
     "beide", "beiden", "beides", "beider",
     "andere", "anderen", "andern", "anderer", "anderes", "anderem", "andres", "andern",
     "sämtliche", "sämtlichen", "etliche", "etlichen",
-    # Umgangssprachliche Pronomen-Kontraktionen
-    "wie's", "du's", "ihr's", "er's", "sie's", "es's", "man's", "ich's",
+    # Umgangssprachliche / poetische Pronomen-Kontraktionen
+    "wie's", "du's", "ihr's", "er's", "sie's", "es's", "man's", "ich's", "mir's", "dir's", "uns's",
+    "'s", "s", "derselben", "denselben", "jenem", "jener", "jeglichem", "jeglichen", "manchem",
+    "allerlei", "mancherlei", "keinerlei", "einerlei", "zweierlei", "dreierlei", "diesem",
 }
 
 # 3. Partikeln (Unflektierbare: Präpositionen, Konjunktionen, Adverbien, Interjektionen/Modalpartikeln)
@@ -114,13 +116,24 @@ ADVERBIEN = {
     "vorüber", "herum", "umher", "zurück", "zusammen", "auseinander", "aneinander",
     "nebeneinander", "hintereinander", "beisammen", "ab", "an", "auf", "aus", "ein", "los",
     "weiter", "entgegen", "empor", "nieder", "heim", "zu",
-    # Pronominal- & Frageadverbien
+    # Pronominal- & Frageadverbien + klassisch/poetische Adverbien (Goethe, Schiller, 18./19. Jh.)
     "wo", "woher", "wohin", "wann", "warum", "wieso", "weshalb", "weswegen", "wieviel",
     "dazu", "davon", "dafür", "darauf", "daran", "darin", "darüber", "darunter", "davor",
     "dabei", "daraus", "dagegen", "damit", "dadurch", "dahinter", "daneben", "darum",
-    "hierzu", "hiervon", "hierfür", "hierauf", "hierbei", "hiermit", "hierin",
+    "hierzu", "hiervon", "hierfür", "hierauf", "hierbei", "hiermit", "hierin", "hierher", "hierhin",
     "wozu", "wovon", "wofür", "worauf", "woran", "worin", "worüber", "womit", "wodurch",
     "wobei", "woraus", "wogegen", "usw", "bzw", "ca", "etc",
+    "gar", "drum", "drauf", "drin", "dran", "drüber", "drunter", "drein", "drob", "droben",
+    "dahin", "dorthin", "dorther", "herab", "heran", "herbei", "hervor", "hinab", "hinan",
+    "hindurch", "hernach", "hienieden", "allda", "allhier", "alsdann", "sodann", "indes", "indeß",
+    "gleichwohl", "fürwahr", "wahrlich", "traun", "fortan", "immerfort", "zuvor", "zuletzt",
+    "zuerst", "zumeist", "zugleich", "zumal", "beiseite", "entzwei", "umsonst", "vergebens",
+    "fürbaß", "fürbass", "rings", "ringsher", "auf's", "an's", "in's", "vor's", "durch's",
+    "für's", "um's", "über's", "unter's", "hinter's", "bei'm", "zu'm", "zu'r", "vo'm",
+    "sofort", "sogleich", "alsbald", "dereinst", "ehemals", "vormals", "damals", "niemehr",
+    "irgend", "nirgend", "überaus", "durchweg", "geradezu", "ohnehin", "sowieso", "allzu",
+    "beisammen", "miteinander", "füreinander", "voneinander", "zueinander", "durcheinander",
+    "nacheinander", "übereinander", "untereinander", "nebeneinander", "hintereinander",
 }
 
 INTERJEKTIONEN = {
@@ -129,6 +142,7 @@ INTERJEKTIONEN = {
     "aua", "oho", "oh", "tja", "nanu", "naja", "bitte", "danke", "halt", "wohl", "ja",
     "doch", "eben", "mal", "fein", "gell", "grüß", "grüss", "servus", "adieu", "ade",
     "prost", "amen", "pardon", "merci", "voilà", "c'est",
+    "weh", "wehe", "ha", "hei", "heisa", "juchhe", "juchhei", "holla", "wohlan", "topp", "potz", "pfuy", "hm",
 }
 
 ALL_PARTIKELN = PRAEPOSITIONEN | KONJUNKTIONEN | ADVERBIEN | INTERJEKTIONEN
@@ -136,22 +150,24 @@ ALL_PARTIKELN = PRAEPOSITIONEN | KONJUNKTIONEN | ADVERBIEN | INTERJEKTIONEN
 # 4. Hilfs- & Modalverben (geschlossene funktionale Verbklasse)
 HILFS_MODALVERBEN = {
     "sein", "bin", "bist", "ist", "sind", "seid", "war", "warst", "waren", "wart",
-    "wäre", "wärest", "wärst", "wären", "wäret", "wär", "sei", "seiest", "seien", "seiet", "gewesen", "war's",
+    "wäre", "wärest", "wärst", "wären", "wäret", "wär", "sei", "seiest", "seien", "seiet", "gewesen",
+    "war's", "ist's", "bin's", "wär's", "sei's", "sind's", "s'ist", "s'war", "seyn", "sey",
     "haben", "habe", "hab", "hast", "hat", "habt", "hatte", "hattest", "hatten", "hattet",
-    "hätte", "hättest", "hätten", "hättet", "hätt", "gehabt", "hab's",
+    "hätte", "hättest", "hätten", "hättet", "hätt", "gehabt", "hab's", "hat's", "hätt's", "hatt's", "hab'",
     "werden", "werde", "wirst", "wird", "werdet", "wurde", "wurdest", "wurden", "wurdet",
-    "ward", "würde", "würdest", "würden", "würdet", "worden", "geworden", "wird's", "werden's",
+    "ward", "wardst", "würde", "würdest", "würden", "würdet", "worden", "geworden",
+    "wird's", "werden's", "ward's", "würd's", "würd",
     "können", "kann", "kannst", "könnt", "konnte", "konntest", "konnten", "konntet",
-    "könnte", "könntest", "könnten", "könntet", "gekonnt",
+    "könnte", "könntest", "könnten", "könntet", "gekonnt", "kann's", "könnt's",
     "müssen", "muss", "muß", "musst", "mußt", "müsst", "müßt", "musste", "mußte",
     "musstest", "mußtest", "mussten", "mußten", "musstet", "mußtet", "müsste", "müßte",
-    "müsstest", "müßtest", "müssten", "müßten", "gemusst", "gemußt",
-    "wollen", "will", "willst", "wollt", "wollte", "wolltest", "wollten", "wolltet", "gewollt",
-    "sollen", "soll", "sollst", "sollt", "sollte", "solltest", "sollten", "solltet", "gesollt",
+    "müsstest", "müßtest", "müssten", "müßten", "gemusst", "gemußt", "muß's", "muss's",
+    "wollen", "will", "willst", "wollt", "wollte", "wolltest", "wollten", "wolltet", "gewollt", "will's",
+    "sollen", "soll", "sollst", "sollt", "sollte", "solltest", "sollten", "solltet", "gesollt", "soll's",
     "dürfen", "darf", "darfst", "dürft", "durfte", "durftest", "durften", "durftet",
-    "dürfte", "dürftest", "dürften", "dürftet", "gedurft",
+    "dürfte", "dürftest", "dürften", "dürftet", "gedurft", "darf's",
     "mögen", "mag", "magst", "mögt", "mochte", "mochtest", "mochten", "mochtet",
-    "möchte", "möchtest", "möchten", "möchtet", "gemocht",
+    "möchte", "möchtest", "möchten", "möchtet", "gemocht", "mag's",
 }
 
 ZAHLWOERTER = {
@@ -466,6 +482,21 @@ COMMON_VERBS = {
     "aufdecken", "zudecken", "hinlegen", "aufstehen", "einsteigen", "aussteigen",
     "abfahren", "ankommen", "zurückkehren", "vorbeigehen", "vorbeifahren",
     "kugeln", "komponiert", "erfunden", "übernachtet", "gestiftet", "besucht", "treibe", "treiben",
+    # Klassisch-poetische Verbformen (Goethe, Schiller, Büchner, 18./19. Jh. – Synkope/Apokope)
+    "gehn", "stehn", "sehn", "geschehn", "ziehn", "fliehn", "drehn", "wehn", "blühn", "glühn",
+    "mühn", "ruhn", "thun", "thu", "thut", "that", "thaten", "gethan",
+    "seh", "geh", "steh", "mach", "sag", "frag", "hör", "fühl", "glaub", "denk", "bring",
+    "bleib", "find", "schau", "ruf", "schweig", "lauf", "fahr", "trag", "schlag", "zieh",
+    "flieh", "leb", "lieb", "kenn", "nenn", "führ", "spür", "rühr", "trau", "bau", "schreib",
+    "lies", "iß", "iss", "trink", "schlaf", "lach", "wein", "sing", "spiel", "hilf", "rett",
+    "rette", "gieb", "giebt", "gibt's", "geht's", "steht's", "kommt's", "macht's", "tut's", "thut's",
+    "wirkt", "wirken", "paßt", "passt", "passen", "lernt", "lernen", "lernte", "gelernt",
+    "gabst", "nahmst", "kamst", "sahst", "sprachst", "gingst", "standst", "bliebst",
+    "brach", "brachen", "brechen", "bricht", "verbirgt", "verbergen", "verbarg",
+    "wächst", "dringt", "drang", "klingt", "singt", "springt", "sprang", "schwingt",
+    "glüht", "blüht", "fließt", "fliesst", "floß", "floss", "schwebt", "bebt", "strebt",
+    "schafft", "schuf", "greift", "schleift", "pfeift", "reißt", "reisst", "riß", "riss",
+    "beißt", "beisst", "biß", "biss", "scheint", "weint", "meint", "dient", "sühnt",
 }
 
 # Suffix hints
@@ -708,7 +739,22 @@ def classify_word(word_lower: str, display_form: str = None, cap_ratio: float = 
         return ("NOMEN", "Nomen")
 
     # Lowercase fallback heuristics (morphology)
+    if w.endswith("'s"):
+        base = w[:-2]
+        if base in HILFS_MODALVERBEN:
+            return ("HILFSVERB", "Hilfs-/Modalverb")
+        if base in PRAEPOSITIONEN or base in KONJUNKTIONEN or base in ADVERBIEN:
+            return ("PARTIKEL", "Partikel")
+        if base in PRONOMEN:
+            return ("PRONOMEN", "Pronomen")
+        return ("VERB", "Vollverb")
     if w.endswith("'") or "'" in w:
+        base = w.rstrip("'")
+        if base in HILFS_MODALVERBEN:
+            return ("HILFSVERB", "Hilfs-/Modalverb")
+        return ("VERB", "Vollverb")
+    if w.endswith("hn") and len(w) >= 4:
+        # Poetic syncopated infinitives: gehn, stehn, sehn, vergehn, bestehn, entfliehn...
         return ("VERB", "Vollverb")
     if w.endswith(ADJ_SUFFIXES) and not w.startswith("ge"):
         return ("ADJEKTIV", "Adjektiv")

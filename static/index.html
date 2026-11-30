@@ -30,6 +30,12 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="btn" id="btn-open-glossary" title="Alle Fachbegriffe einfach erklärt">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          Begriffe erklärt
+        </button>
         <button class="btn" id="btn-open-library">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
@@ -87,7 +93,7 @@
       </div>
     </section>
 
-    <!-- 4 Key Figures -->
+    <!-- 6 Key Figures (All Core Corpus Linguistics KPIs) -->
     <section class="kpi-grid" id="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Wörter gesamt (Tokens)</div>
@@ -100,49 +106,114 @@
         <div class="kpi-sub" id="kpi-content-sub">ohne Partikeln &amp; Pronomen</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Wortschatz (Types &amp; TTR)</div>
+        <div class="kpi-label">Abwechslung (Types · TTR &amp; STTR)</div>
         <div class="kpi-value" id="kpi-types">–</div>
         <div class="kpi-sub" id="kpi-types-sub">–</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Zipf-Anpassung (Sprachgesetz)</div>
+        <div class="kpi-label">Einmalwörter (Hapax Legomena)</div>
+        <div class="kpi-value" id="kpi-hapax">–</div>
+        <div class="kpi-sub" id="kpi-hapax-sub">–</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Wortschatz-Konzentration (Abdeckung)</div>
+        <div class="kpi-value" id="kpi-cov">–</div>
+        <div class="kpi-sub" id="kpi-cov-sub">–</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Zipf-Sprachgesetz &amp; Sprachstil</div>
         <div class="kpi-value" id="kpi-zipf">–</div>
         <div class="kpi-sub" id="kpi-zipf-sub">–</div>
       </div>
     </section>
 
-    <!-- Section 1: Swiss Word-Class Architecture -->
+    <!-- Automatic 4-Point Scientific Summary (Tailored to every book) -->
+    <section class="insights-grid" id="insights-grid"></section>
+
+    <!-- Section 1: Swiss Word-Class Architecture + Sub-POS Breakdown -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">Wortarten-Architektur (Schweizer Schulgrammatik)</h2>
+          <h2 class="panel-title">1. Wortarten-Architektur (Schweizer Schulgrammatik)</h2>
           <p class="panel-sub">Trennung von Inhaltswörtern (Nomen, Vollverben, Adjektive) und Funktionswörtern (Pronomen, Artikel, Partikeln, Hilfsverben)</p>
         </div>
       </div>
       <div id="pos-bars" class="pos-bars-wrap"></div>
       <div id="pos-legend" class="pos-legend"></div>
+      <div id="subpos-grid" class="subpos-grid"></div>
       <div class="explain-box" id="pos-explain"></div>
     </section>
 
-    <!-- Section 2: Hero Interactive Motif & Word Progression Chart -->
+    <!-- Section 2: Macrostructure, Vocabulary Richness (TTR/STTR/Hapax) & Zipf Law -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">Leitmotiv- und Wortverlauf durch das Werk</h2>
+          <h2 class="panel-title">2. Makrostruktur, Wortschatz-Abwechslung &amp; Zipfsches Gesetz</h2>
+          <p class="panel-sub">Tokens, Types, Type-Token-Ratio (TTR), Einmalwörter (Hapax), Zipf-Verteilung im Log-Log-Diagramm sowie Wortlängen und längste Komposita</p>
+        </div>
+      </div>
+
+      <div class="two-col-eq" style="margin-bottom:20px;">
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;">Quantitative Grundstruktur nach Textebenen &amp; Abschnitten</h3>
+          <div class="table-scroll">
+            <table class="data-table" id="macro-table">
+              <thead>
+                <tr>
+                  <th>Textebene / Abschnitt</th>
+                  <th class="num">Tokens</th>
+                  <th class="num">Anteil</th>
+                  <th class="num">Types</th>
+                  <th class="num">TTR</th>
+                  <th class="num">Hapax</th>
+                </tr>
+              </thead>
+              <tbody id="macro-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;">Zipfsches Sprachgesetz (Log-Log-Verteilung Rang vs. Häufigkeit)</h3>
+          <div class="svg-chart-wrap" id="zipf-chart"></div>
+        </div>
+      </div>
+
+      <div class="two-col-eq" style="border-top:1px solid var(--border);padding-top:18px;">
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;">Wortlängen-Verteilung (Buchstaben je Wort)</h3>
+          <div class="svg-chart-wrap" id="wordlen-chart"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;">Längste Inhaltswörter &amp; Komposita (Top 12)</h3>
+          <div id="longest-list" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:4px 8px;background:var(--surface);"></div>
+        </div>
+      </div>
+
+      <div class="explain-box" id="macro-explain"></div>
+    </section>
+
+    <!-- Section 3: Hero Interactive Motif & Word Progression Chart -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">3. Leitmotiv- und Wortverlauf durch das Werk</h2>
           <p class="panel-sub">Normalisierte Häufigkeit pro 1'000 Wörter je Akt oder Werkabschnitt – beliebige Wörter unten hinzufügen oder in den Listen anklicken</p>
         </div>
       </div>
       <div class="motif-controls">
         <form class="motif-input-wrap" id="motif-form">
-          <input id="motif-input" type="text" placeholder="Wort hinzufügen (z. B. Schuld, Mord)..." />
+          <input id="motif-input" type="text" placeholder="Wort hinzufügen (z. B. Schuld, Geist, Wal)..." />
           <button type="submit" class="btn btn-sm btn-accent">Hinzufügen</button>
         </form>
         <div id="motif-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
       <div class="svg-chart-wrap" id="motif-chart"></div>
+      <div class="explain-box">
+        <strong>Einfach erklärt:</strong> Weil Akte oder Kapitel unterschiedlich lang sind, zählen wir nicht nur rohe Treffer, sondern rechnen auf <strong>Treffer pro 1'000 Wörter</strong> um. So sieht man fair und genau, in welchem Teil des Buches ein Thema oder Leitmotiv plötzlich explodiert oder verschwindet.
+      </div>
     </section>
 
-    <!-- Section 3: Top Nomen / Vollverben / Adjektive (Zero Partikeln & Pronomen!) -->
+    <!-- Section 4: Top Nomen / Vollverben / Adjektive + Top 18 Content Comparison -->
     <section class="nva-grid" id="nva-grid">
       <div class="nva-col">
         <div class="nva-col-head">
@@ -167,12 +238,22 @@
       </div>
     </section>
 
-    <!-- Section 4: Complete Searchable Word Table with POS Filters -->
+    <section class="panel" id="top18-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">4. Top 18 Inhaltswörter im Direktvergleich</h2>
+          <p class="panel-sub" id="top18-sub">Bereinigte Rangliste aller Nomen, Vollverben und Adjektive (komplett ohne Partikeln, Pronomen und Hilfsverben)</p>
+        </div>
+      </div>
+      <div class="svg-chart-wrap" id="top18-chart"></div>
+    </section>
+
+    <!-- Section 5: Complete Searchable Word Table with POS Filters -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">Vollständige Wortfrequenztabelle</h2>
-          <p class="panel-sub">Standardmässig auf Inhaltswörter (Nomen, Vollverben, Adjektive) gefiltert – Partikeln und Pronomen lassen sich per Klick ein- oder ausblenden</p>
+          <h2 class="panel-title">5. Vollständige Wortfrequenztabelle</h2>
+          <p class="panel-sub">Standardmässig auf Inhaltswörter (Nomen, Vollverben, Adjektive) gefiltert – Partikeln, Pronomen und Hilfsverben lassen sich per Klick ein- oder ausblenden</p>
         </div>
       </div>
 
@@ -184,6 +265,7 @@
           <button class="pill" data-pos="ADJEKTIV">Nur Adjektive</button>
           <button class="pill" data-pos="PRONOMEN">Pronomen &amp; Artikel</button>
           <button class="pill" data-pos="PARTIKEL">Partikeln</button>
+          <button class="pill" data-pos="HILFSVERB">Hilfs-/Modalverben</button>
           <button class="pill" data-pos="ALL">Alle Wörter</button>
         </div>
         <input id="table-search" class="table-search" type="search" placeholder="In Wortliste suchen..." />
@@ -204,42 +286,154 @@
       </div>
     </section>
 
-    <!-- Section 5: Keyness (G²) by Section / Act -->
+    <!-- Section 6: Keyness (G²) by Section / Act -->
     <section class="panel" id="keyness-panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">Statistische Schlüsselwörter je Akt / Abschnitt (Log-Likelihood G²)</h2>
+          <h2 class="panel-title">6. Statistische Schlüsselwörter je Akt / Abschnitt (Log-Likelihood G²)</h2>
           <p class="panel-sub">Wörter, die in einem bestimmten Werkteil statistisch signifikant häufiger auftreten als im restlichen Buch (G² &gt; 6,63 entspricht p &lt; 0,01)</p>
         </div>
       </div>
       <div class="keyness-grid" id="keyness-grid"></div>
+      <div class="explain-box">
+        <strong>Einfach erklärt: Was zeigt der Log-Likelihood-Wert (G²)?</strong> Ein Wort wie <em>Mensch</em> kann überall im Buch oft vorkommen. Der <strong>G²-Wert</strong> misst aber, wie <em>überraschend stark</em> ein Wort in einem einzigen Kapitel oder Akt hervorsticht. Ab <strong>G² = 6,63</strong> ist die Wahrscheinlichkeit für Zufall unter 1 % – man findet damit automatisch die geheimen Brennpunkte jedes Akts (anklicken, um den Verlauf oben anzuzeigen).
+      </div>
     </section>
 
-    <!-- Section 6: Speakers (if Drama) & Grammar / Bigrams -->
-    <section class="two-col">
-      <div class="panel" id="speakers-panel">
+    <!-- Section 7: Grammar of Perspective (Pronouns & Modals SVG Curves!) -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">7. Grammatik der Perspektive: Pronomen &amp; Modalverben im Verlauf</h2>
+          <p class="panel-sub">Gerade weil Funktionswörter separat ausgewertet werden, zeigen Pronomen (Ich/Wir/Sie/Du) und Modalverben (wollen/müssen/können) psychologische Verschiebungen im Text</p>
+        </div>
+      </div>
+      <div class="two-col-eq">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;">Pronomen-Perspektive (pro 1'000 Wörter)</h3>
+          <div class="svg-chart-wrap" id="pronoun-chart"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:600;">Modalverben: Begehren, Zwang &amp; Möglichkeit (pro 1'000 Wörter)</h3>
+          <div class="svg-chart-wrap" id="modal-chart"></div>
+        </div>
+      </div>
+      <div class="explain-box" id="grammar-explain"></div>
+    </section>
+
+    <!-- Section 8: Speakers, Speech Style Scatter Plot, Character Profiles & Stage / Bigrams -->
+    <section class="panel" id="speakers-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="speakers-title">8. Figuren-, Sprechstil- &amp; Diskursanalyse</h2>
+          <p class="panel-sub" id="speakers-sub">Redeanteile nach Akt/Abschnitt, Sprechstil (Replikzahl vs. Repliklänge) und charakteristischer Wortschatz der Hauptfiguren</p>
+        </div>
+      </div>
+
+      <div class="two-col-eq" id="speakers-visuals">
+        <div>
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;" id="spk-left-head">Redeanteile nach Akt / Abschnitt (Top 12)</h3>
+          <div id="speakers-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+        <div id="spk-right-wrap">
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;" id="spk-right-head">Sprechstil: Replikzahl vs. Ø Wörter pro Replik</h3>
+          <div class="svg-chart-wrap" id="speaker-scatter"></div>
+        </div>
+      </div>
+
+      <div id="char-profiles-wrap" style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;display:none;">
+        <h3 style="margin:0 0 4px;font-size:14px;font-weight:600;">Charakteristischer Wortschatz der Hauptfiguren</h3>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-muted);">Die häufigsten Inhaltswörter (Nomen, Vollverben, Adjektive) jeder Figur – anklicken für Verlauf oben</p>
+        <div class="char-grid" id="char-profiles-grid"></div>
+      </div>
+
+      <div class="explain-box" id="speakers-explain"></div>
+    </section>
+
+    <!-- Section 9: Nebentext (Stage Directions) & Content Bigrams -->
+    <section class="two-col-eq">
+      <div class="panel" id="stage-panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title" id="speakers-title">Figuren-Redeanteile</h2>
-            <p class="panel-sub" id="speakers-sub">Gesprochene Wörter, Anteil und durchschnittliche Repliklänge</p>
+            <h2 class="panel-title">9. Dramaturgie des Nebentexts (Regieanweisungen)</h2>
+            <p class="panel-sub" id="stage-sub">Wörter und Wendungen, die nicht gesprochen, sondern als Bühnenhandlung vorgeschrieben werden</p>
           </div>
         </div>
-        <div id="speakers-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div id="stage-content"></div>
+        <div class="explain-box" style="margin-top:14px;">
+          <strong>Einfach erklärt:</strong> Im Drama besteht ein Text aus dem <strong>Haupttext</strong> (was die Figuren sagen) und dem <strong>Nebentext</strong> (Regieanweisungen: wer hereinkommt, schweigt, blickt oder handelt). Ein hoher Nebentext-Anteil zeigt, dass viel Bedeutung stumm über Bilder und Gesten stattfindet.
+        </div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">Pronomen, Modalverben &amp; Wortpaare</h2>
-            <p class="panel-sub">Grammatische Perspektive und häufigste inhaltliche Bigramme</p>
+            <h2 class="panel-title">Häufigste inhaltliche Wortpaare (Bigramme)</h2>
+            <p class="panel-sub">Zwei unmittelbar aufeinanderfolgende Inhaltswörter – enthüllen wiederkehrende Formeln, Titel und Motive</p>
           </div>
         </div>
-        <div id="grammar-box" style="margin-bottom:20px;"></div>
-        <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;border-top:1px solid var(--border);padding-top:14px;">Häufigste inhaltliche Wortpaare (Bigramme)</h3>
-        <div id="bigrams-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        <div id="bigrams-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="explain-box" style="margin-top:14px;">
+          <strong>Einfach erklärt:</strong> <strong>Bigramme</strong> sind Wörter, die immer wieder direkt nebeneinander stehen – wie <em>gnädige Frau</em> bei Dürrenmatt oder <em>guter Freund</em> in Goethes <em>Faust</em>. Sie zeigen feste Rollenbilder, Rituale und Leitmotive im Text.
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- Modal: Glossary ("Alle Begriffe einfach erklärt") -->
+  <div class="modal-backdrop" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="glossary-title">Methodik &amp; Glossar – Alle Kennzahlen einfach erklärt</h3>
+          <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">Verständlich erklärt für den Unterricht – mit exakten korpuslinguistischen Definitionen für Facharbeiten</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-glossary">Schliessen</button>
+      </div>
+      <div class="glossary-list">
+        <div class="glossary-item">
+          <div class="glossary-term">Tokens &amp; Types</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> Stell dir vor, du liest «Hund, Katze, Hund». Dann hast du <strong>3 Tokens</strong> (alle Wörter gezählt), aber nur <strong>2 Types</strong> (2 verschiedene Wörter).</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Tokens (N) = Gesamtzahl aller laufenden Wortvorkommen; Types (V) = Umfang des distinkten Vokabulars (case-insensitive).</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">TTR, STTR &amp; Guiraud-Index (Abwechslung)</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> Misst, wie abwechslungsreich ein Autor schreibt. Weil lange Bücher Wörter öfter wiederholen müssen, vergleicht die <strong>STTR</strong> immer faire 1'000-Wörter-Blöcke.</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Type-Token-Ratio = V / N × 100 %. STTR (Standardisierte TTR) mittelt TTR über 1'000-Wort-Abschnitte; Guiraud-Index R = V / √N korrigiert die Textlänge.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Hapax &amp; Dis Legomena (Einmalwörter)</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> «Hapax Legomena» ist Griechisch für <strong>Einmalwörter</strong> – Wörter, die im ganzen Buch nur ein einziges Mal vorkommen. Viele Einmalwörter bedeuten eine bildreiche, erfinderische Sprache!</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Hapax = Anteil der Types mit Frequenz f = 1 (typisch 45–65 % in literarischen Texten); Dis Legomena = Types mit f = 2.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Zipfsches Sprachgesetz (R² &amp; α)</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> Eine erstaunliche Naturregel jeder Sprache: Das häufigste Wort kommt etwa doppelt so oft vor wie Platz 2 und dreimal so oft wie Platz 3. Ein R² nahe 1,00 zeigt perfekte Natürlichkeit.</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Potenzgesetz f(r) ≈ C / r^α. Im Log-Log-Diagramm entsteht eine Gerade mit Steigung −α (Ideal ≈ 1,00) und Bestimmtheitsmass R².</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Inhaltswörter vs. Funktionswörter</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> <strong>Inhaltswörter</strong> (Nomen, Vollverben, Adjektive) tragen die Geschichte. <strong>Funktionswörter</strong> (Artikel wie <em>der/die</em>, Pronomen wie <em>er/sich</em>, Partikeln wie <em>und/in/nicht</em>) sind der sprachliche Klebstoff.</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Autosemantika vs. Synsemantika nach Schweizer Schulgrammatik (5-Wortarten-Modell). Pronomen werden getrennt gezählt, damit sie die Inhaltslisten nicht überdecken.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Nominalstil vs. Verbalstil</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> Zählt, wie viele Nomen auf ein Vollverb kommen. Viele Nomen (über 1,8:1) wirken sachlich, dicht oder dramatisch-bildhaft; viele Verben wirken bewegt und handlungsreich.</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Nomen-zu-Vollverb-Quotient (N/V-Ratio). Hohe Werte weisen auf Nominalisierung und Kompositabildung hin.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Log-Likelihood-Wert (Keyness G²)</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> Zeigt Wörter, die in einem einzigen Akt oder Kapitel plötzlich viel öfter auftauchen als im Rest des Buches – wie ein Scheinwerfer auf das Thema dieses Abschnitts.</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Dunning-Log-Likelihood-Test (df = 1). G² &gt; 3,84 entspricht p &lt; 0,05; G² &gt; 6,63 entspricht p &lt; 0,01; G² &gt; 10,83 entspricht p &lt; 0,001.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Repliklänge, Nebentext &amp; Bigramme</div>
+          <div class="glossary-kid"><strong>Einfach:</strong> Eine <strong>Replik</strong> ist ein einzelner Redebeitrag einer Figur (kurz = schneller Streit, lang = grosse Rede). <strong>Nebentext</strong> sind Regieanweisungen. <strong>Bigramme</strong> sind häufige Wortpaare.</div>
+          <div class="glossary-pro"><strong>Fachbegriff:</strong> Quantitative Dramenanalyse (Haupttext vs. Nebentext, Figuren-Redeanteil, Sprechstil-Distribution) und Kollokationsanalyse (inhaltliche 2-Gramme).</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Library Catalog Browser -->
   <div class="modal-backdrop" id="library-modal" role="dialog" aria-modal="true" aria-labelledby="library-title">
@@ -277,7 +471,7 @@
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line>
         </svg>
         <div style="font-weight:500;font-size:14px;">EPUB-E-Book, PDF-, Word- (.docx) oder Textdatei ablegen oder klicken</div>
-        <div style="font-size:12.5px;color:var(--ink-muted);margin-top:4px;">Ideal für moderne urheberrechtlich geschützte Bücher (z. B. Eragon, Harry Potter, Der Vorleser) oder Schülertexte – 100 % lokale Auswertung</div>
+        <div style="font-size:12.5px;color:var(--ink-muted);margin-top:4px;">Ideal für moderne urheberrechtlich geschützte Bücher (z. B. Eragon, Harry Potter, Der Vorleser) oder Schülertexte (bis 3,2 MB)</div>
       </div>
 
       <div style="text-align:center;margin:14px 0 4px;font-size:12px;color:var(--ink-muted);">oder Text direkt einfügen</div>

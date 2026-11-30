@@ -141,6 +141,7 @@ def load_duerrenmatt_preset():
             _preset_cache = json.load(f)
         _preset_cache["lang"] = "de"
         _attach_grammar_curves(_preset_cache, "de")
+        _enrich_analysis_metrics(_preset_cache)
     return _preset_cache
 
 
@@ -183,6 +184,261 @@ def _attach_grammar_curves(result: dict, lang: str = "de"):
     result["grammar"] = {"pronouns": pron_out, "modals": mod_out}
 
 
+def _compute_sttr(token_stream: list[str], chunk_size: int = 1000) -> float | None:
+    if not token_stream or len(token_stream) < chunk_size:
+        return None
+    n_blocks = len(token_stream) // chunk_size
+    if n_blocks == 0:
+        return None
+    ratios = []
+    for i in range(n_blocks):
+        blk = token_stream[i * chunk_size:(i + 1) * chunk_size]
+        ratios.append(len(set(blk)) / chunk_size * 100.0)
+    return round(sum(ratios) / len(ratios), 2)
+
+
+def _enrich_analysis_metrics(result: dict, token_stream: list[str] = None, full_words: list = None):
+    """Compute complete 14-page-thesis-grade metrics for EVERY book (preset or live)."""
+    words = full_words if full_words is not None else result.get("words", [])
+    totals = result.get("totals", {})
+    N = max(1, totals.get("tokens", 1))
+    n_types = max(1, totals.get("types", len(words)))
+    secs = result.get("sections", [])
+    n_sec = len(secs)
+
+    # 1. Zipf real log-log curve points (sampled cleanly across ranks 1..N_types)
+    zipf_obj = result.get("zipf", {})
+    if words and "points" not in zipf_obj:
+        counts_desc = [r[2] for r in words]
+        z_full = compute_zipf(counts_desc, words_list=words)
+        zipf_obj.update(z_full)
+        result["zipf"] = zipf_obj
+
+    # 2. Dis Legomena (2x), Top-10/100/500 coverage, STTR, Guiraud-R, Nominal/Verbal ratio
+    dis = sum(1 for r in words if r[2] == 2)
+    top10_cov = round(sum(r[2] for r in words[:10]) / N * 100, 1)
+    top100_cov = round(sum(r[2] for r in words[:100]) / N * 100, 1)
+    top500_cov = round(sum(r[2] for r in words[:500]) / N * 100, 1)
+    guiraud_r = round(n_types / math.sqrt(N), 2)
+    sttr = _compute_sttr(token_stream, 1000) if token_stream else None
+
+    by_maj = result.get("pos_summary", {}).get("by_major", {})
+    nomen_tok = by_maj.get("NOMEN", {}).get("tokens", 0)
+    verb_tok = max(1, by_maj.get("VERB", {}).get("tokens", 1))
+    nv_ratio = round(nomen_tok / verb_tok, 2)
+    if nv_ratio >= 1.85:
+        nv_label = "Ausgeprägter Nominalstil"
+    elif nv_ratio >= 1.25:
+        nv_label = "Ausgewogener Stil"
+    else:
+        nv_label = "Dynamischer Verbalstil"
+
+    # 3. Word length distribution (1..14+)
+    len_buckets = Counter()
+    for r in words:
+        wlen = len(r[1])
+        b = 14 if wlen >= 14 else wlen
+        len_buckets[b] += r[2]
+    word_len_dist = []
+    for k in range(1, 15):
+        c = len_buckets.get(k, 0)
+        word_len_dist.append({
+            "len": "14+" if k == 14 else str(k),
+            "count": c,
+            "pct": round(c / N * 100, 2),
+        })
+
+    # 4. Top 12 longest content words / Komposita
+    longest_cands = []
+    for r in words:
+        if r[6] in ("NOMEN", "VERB", "ADJEKTIV") and len(r[1]) >= 9 and not any(ch.isdigit() for ch in r[1]):
+            longest_cands.append({
+                "word": r[0],
+                "len": len(r[1]),
+                "count": r[2],
+                "pos": r[7],
+                "major": r[6],
+            })
+    longest_cands.sort(key=lambda x: (-x["len"], -x["count"], x["word"]))
+    longest_words = longest_cands[:12]
+
+    # 5. Top 18 content words (Dialog vs. Stage stacked chart - Abb. 2A!)
+    top18_content = []
+    for r in words:
+        if r[6] in ("NOMEN", "VERB", "ADJEKTIV"):
+            top18_content.append({
+                "word": r[0],
+                "total": r[2],
+                "dialog": r[3],
+                "stage": r[4],
+                "major": r[6],
+                "pos": r[7],
+            })
+            if len(top18_content) >= 18:
+                break
+
+    # 6. Enrich sections & macro-structure levels (Tabelle 2!)
+    for idx, s in enumerate(secs):
+        st = max(1, s.get("tokens", 1))
+        s["pct"] = round(st / N * 100, 1)
+        s["ttr"] = round(s.get("types", 0) / st * 100, 2)
+        if "hapax" not in s and words:
+            sec_hap = sum(1 for r in words if idx < len(r[5]) and r[5][idx] == 1)
+            sec_typ = max(1, s.get("types", 1))
+            s["hapax"] = sec_hap
+            s["hapax_pct"] = round(sec_hap / sec_typ * 100, 1)
+        if "avg_len" not in s and words:
+            sec_chars = sum(len(r[1]) * r[5][idx] for r in words if idx < len(r[5]) and r[5][idx] > 0)
+            s["avg_len"] = round(sec_chars / st, 2)
+
+    levels = [
+        {
+            "label": "Gesamter Text",
+            "tokens": N,
+            "types": n_types,
+            "ttr": totals.get("ttr", round(n_types / N * 100, 2)),
+            "hapax": totals.get("hapax", 0),
+            "hapax_pct": totals.get("hapax_pct", 0),
+            "pct": 100.0,
+        }
+    ]
+    d_tok = totals.get("dialog_tokens", 0)
+    s_tok = totals.get("stage_tokens", 0)
+    if s_tok > 0 and d_tok > 0 and words:
+        d_types = sum(1 for r in words if r[3] > 0)
+        d_hap = sum(1 for r in words if r[3] == 1)
+        s_types = sum(1 for r in words if r[4] > 0)
+        s_hap = sum(1 for r in words if r[4] == 1)
+        levels.append({
+            "label": "davon Dialoge (Haupttext)",
+            "tokens": d_tok,
+            "types": d_types,
+            "ttr": round(d_types / d_tok * 100, 2),
+            "hapax": d_hap,
+            "hapax_pct": round(d_hap / max(1, d_types) * 100, 1),
+            "pct": round(d_tok / N * 100, 1),
+        })
+        levels.append({
+            "label": "davon Regieanweisungen (Nebentext)",
+            "tokens": s_tok,
+            "types": s_types,
+            "ttr": round(s_types / s_tok * 100, 2),
+            "hapax": s_hap,
+            "hapax_pct": round(s_hap / max(1, s_types) * 100, 1),
+            "pct": round(s_tok / N * 100, 1),
+        })
+
+    # 7. Normalize speakers (so Dürrenmatt preset a1/a2/a3 and DraCor by_section share one schema!)
+    speakers = result.get("speakers", [])
+    for sp in speakers:
+        if "by_section" not in sp:
+            arr = []
+            for k in range(1, n_sec + 1):
+                if f"a{k}" in sp:
+                    arr.append(sp[f"a{k}"])
+            if arr:
+                sp["by_section"] = arr
+    top4_share_pct = round(sum(s.get("pct", 0) for s in speakers[:4]), 1) if speakers else 0.0
+
+    # 8. Stage direction profile (for Dramas)
+    stage_profile = None
+    if s_tok > 0 and words:
+        stg_words = []
+        for r in words:
+            if r[4] >= 2 and r[6] in ("NOMEN", "VERB", "ADJEKTIV"):
+                stg_words.append({
+                    "word": r[0],
+                    "stage": r[4],
+                    "total": r[2],
+                    "stage_share": round(r[4] / max(1, r[2]) * 100, 1),
+                    "pos": r[7],
+                })
+        stg_words.sort(key=lambda x: (-x["stage"], -x["stage_share"]))
+        stage_profile = {
+            "tokens": s_tok,
+            "pct": round(s_tok / N * 100, 1),
+            "top_words": stg_words[:10],
+            "bigrams": result.get("bigrams_stage", [])[:8],
+        }
+
+    # 9. Auto-generated 4-point scientific + accessible insights for EVERY book
+    insights = []
+    # Insight 1: Vocabulary richness & Zipf
+    sttr_str = f" · Standardisierte TTR (STTR): {sttr:.1f} % pro 1'000 Wörter" if sttr else f" · Guiraud-Index R = {guiraud_r:.1f}"
+    insights.append({
+        "title": "Wortschatz & Abwechslungsreichtum",
+        "text": f"Bei {N:,} laufenden Wörtern (Tokens) verwendet der Text {n_types:,} verschiedene Wortformen (TTR {totals.get('ttr', 0):.1f} %{sttr_str}). Genau {totals.get('hapax_pct', 0):.1f} % aller verschiedenen Wörter sind Einmalwörter (Hapax Legomena), während die 100 häufigsten Wörter bereits {top100_cov:.1f} % des gesamten Textes abdecken.".replace(",", "'"),
+    })
+    # Insight 2: Style & longest word
+    top_comp = longest_words[0] if longest_words else None
+    comp_txt = f" Längstes Inhaltswort: «{top_comp['word']}» ({top_comp['len']} Zeichen, {top_comp['count']}×)." if top_comp else ""
+    insights.append({
+        "title": f"Stilprofil: {nv_label}",
+        "text": f"Das Verhältnis von Nomen zu Vollverben liegt bei {nv_ratio:.2f}:1 ({by_maj.get('NOMEN',{}).get('pct',0):.1f} % Nomen vs. {by_maj.get('VERB',{}).get('pct',0):.1f} % Vollverben). Das Zipfsche Sprachgesetz trifft der Wortschatzkern mit R² = {zipf_obj.get('r2_core', 0):.3f} (α = {zipf_obj.get('alpha_core', 0):.2f}).{comp_txt}",
+    })
+    # Insight 3: Grammar perspective
+    G = result.get("grammar", {})
+    prons = G.get("pronouns", [])
+    mods = G.get("modals", [])
+    if prons and mods:
+        p0 = prons[0]
+        p1 = prons[1] if len(prons) > 1 else None
+        top_mod = max(mods, key=lambda x: x["total"])
+        p1_txt = f" gegenüber {p1['label']} ({p1['total']}×: {p1['rel'][0]:.1f} → {p1['rel'][-1]:.1f}/1k)" if p1 else ""
+        insights.append({
+            "title": "Grammatische Perspektive & Modalität",
+            "text": f"{p0['label']} tritt {p0['total']}× auf ({p0['rel'][0]:.1f} → {p0['rel'][-1]:.1f} pro 1'000 W){p1_txt}. Bei den Modalverben dominiert «{top_mod['label']}» ({top_mod['total']}×).",
+        })
+    # Insight 4: Drama structure OR Prose dynamics
+    if speakers:
+        lead = speakers[0]
+        stg_note = f" Der Nebentext (Regieanweisungen) macht {round(s_tok / N * 100, 1):.1f} % des Stücks aus." if s_tok > 0 else ""
+        insights.append({
+            "title": "Figurenkonzentration & Dramaturgie",
+            "text": f"Die 4 sprechstärksten Figuren tragen {top4_share_pct:.1f} % des gesamten Dialogs. Stärkste Sprechrolle ist {lead['name']} mit {lead['words']:,} Wörtern ({lead['pct']:.1f} %, Ø {lead['avg_replik']:.1f} W/Replik).{stg_note}".replace(",", "'"),
+        })
+    else:
+        k_sec = result.get("keyness_by_section", {})
+        best_kw = None
+        for s_lbl, items in k_sec.items():
+            if items and (best_kw is None or items[0]["g2"] > best_kw[2]):
+                best_kw = (items[0]["word"], s_lbl, items[0]["g2"])
+        kw_txt = f" Markantestes Schlüsselwort im Werkverlauf ist «{best_kw[0]}» in {best_kw[1]} (G² = {best_kw[2]:.1f})." if best_kw else ""
+        insights.append({
+            "title": "Werkverlauf & Schlüsselwörter",
+            "text": f"Der Text gliedert sich in {n_sec} Abschnitte mit durchschnittlich {totals.get('avg_word_len', 0):.2f} Zeichen pro Wort.{kw_txt}",
+        })
+
+    totals["dis_legomena"] = dis
+    totals["dis_pct"] = round(dis / n_types * 100, 1)
+    totals["sttr"] = sttr
+    totals["guiraud_r"] = guiraud_r
+    totals["top10_cov"] = top10_cov
+    totals["top100_cov"] = top100_cov
+    totals["top500_cov"] = top500_cov
+    totals["nominal_verbal_ratio"] = nv_ratio
+    totals["nominal_verbal_label"] = nv_label
+    totals["top4_share_pct"] = top4_share_pct
+
+    result["lexical_profile"] = {
+        "sttr": sttr,
+        "guiraud_r": guiraud_r,
+        "dis_legomena": dis,
+        "dis_pct": totals["dis_pct"],
+        "top10_cov": top10_cov,
+        "top100_cov": top100_cov,
+        "top500_cov": top500_cov,
+        "nominal_verbal_ratio": nv_ratio,
+        "nominal_verbal_label": nv_label,
+        "word_len_dist": word_len_dist,
+        "longest_words": longest_words,
+        "top18_content": top18_content,
+    }
+    result["levels"] = levels
+    result["stage_profile"] = stage_profile
+    result["insights"] = insights
+
+
 def tokenize(text: str):
     return [t.replace("´", "'").replace("’", "'").replace("`", "'") for t in WORD_RE.findall(text)]
 
@@ -200,36 +456,56 @@ def ll_g2(o1: int, n1: int, o2: int, n2: int) -> float:
     return 2.0 * val
 
 
-def _linear_fit(xs: list[float], ys: list[float]) -> tuple[float, float]:
+def _linear_fit(xs: list[float], ys: list[float]) -> tuple[float, float, float]:
     n = len(xs)
     if n < 2:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0
     mx = sum(xs) / n
     my = sum(ys) / n
     sxx = sum((x - mx) ** 2 for x in xs)
     if sxx == 0:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0
     slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
     intercept = my - slope * mx
     ss_tot = sum((y - my) ** 2 for y in ys)
     ss_res = sum((y - (slope * x + intercept)) ** 2 for x, y in zip(xs, ys))
     r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 0.0
-    return -slope, r2
+    return -slope, r2, intercept
 
 
-def compute_zipf(counts_desc: list[int]) -> dict:
-    if len(counts_desc) < 10:
-        return {"alpha_all": 0.0, "r2_all": 0.0, "alpha_core": 0.0, "r2_core": 0.0}
-    lr = [math.log10(i + 1) for i in range(len(counts_desc))]
+def compute_zipf(counts_desc: list[int], words_list: list = None) -> dict:
+    n = len(counts_desc)
+    if n < 10:
+        return {"alpha_all": 0.0, "r2_all": 0.0, "alpha_core": 0.0, "r2_core": 0.0, "c_core": 0.0, "points": []}
+    lr = [math.log10(i + 1) for i in range(n)]
     lf = [math.log10(max(1, c)) for c in counts_desc]
-    a_all, r2_all = _linear_fit(lr, lf)
-    k = min(1000, len(counts_desc))
-    a_core, r2_core = _linear_fit(lr[:k], lf[:k])
+    a_all, r2_all, _ = _linear_fit(lr, lf)
+    k = min(1000, n)
+    a_core, r2_core, b_core = _linear_fit(lr[:k], lf[:k])
+    c_core = 10.0 ** b_core
+
+    # Build ~42 clean log-spaced points for the interactive Log-Log SVG plot
+    idxs = set(range(min(12, n)))
+    for step in range(36):
+        pos = int(round(10 ** (step / 35.0 * math.log10(max(2, n))))) - 1
+        if 0 <= pos < n:
+            idxs.add(pos)
+    idxs.add(n - 1)
+    points = []
+    for i in sorted(idxs):
+        rank = i + 1
+        freq = counts_desc[i]
+        ideal = max(0.5, c_core / (rank ** max(0.1, a_core)))
+        w_lbl = words_list[i][0] if words_list and i < len(words_list) else f"#{rank}"
+        points.append({"r": rank, "f": freq, "w": w_lbl, "ideal": round(ideal, 2)})
+
     return {
         "alpha_all": round(float(a_all), 3),
         "r2_all": round(float(r2_all), 4),
         "alpha_core": round(float(a_core), 3),
         "r2_core": round(float(r2_core), 4),
+        "c_core": round(float(c_core), 1),
+        "points": points,
     }
 
 
@@ -252,6 +528,7 @@ def analyze_structured_corpus(
     sec_meta = []
     total_dialog_toks = 0
     total_stage_toks = 0
+    token_stream = []
 
     for i, sec in enumerate(sections_input):
         d_toks = tokenize(sec.get("dialog_text", ""))
@@ -261,6 +538,7 @@ def analyze_structured_corpus(
 
         for w in d_toks:
             wl = w.lower()
+            token_stream.append(wl)
             cnt_total[wl] += 1
             cnt_dialog[wl] += 1
             cnt_sec[i][wl] += 1
@@ -270,6 +548,7 @@ def analyze_structured_corpus(
 
         for w in s_toks:
             wl = w.lower()
+            token_stream.append(wl)
             cnt_total[wl] += 1
             cnt_stage[wl] += 1
             cnt_sec[i][wl] += 1
@@ -373,13 +652,17 @@ def analyze_structured_corpus(
     bigrams_stage = extract_bigrams(s_utts, 12) if s_utts else []
 
     speakers_out = []
+    char_profiles = []
     if speakers_dialog and total_dialog_toks > 0:
+        spk_toks_map = {}
         for spk, sec_texts in speakers_dialog.items():
-            sec_w = [len(tokenize(sec_texts[i])) for i in range(n_sec)]
+            sec_lists = [tokenize(sec_texts[i]) for i in range(n_sec)]
+            sec_w = [len(lst) for lst in sec_lists]
             tot_w = sum(sec_w)
             if tot_w == 0:
                 continue
             rep = (replik_counts or {}).get(spk, 1)
+            spk_toks_map[spk] = [w.lower() for lst in sec_lists for w in lst]
             speakers_out.append({
                 "name": spk, "words": tot_w,
                 "pct": round(tot_w / total_dialog_toks * 100, 2),
@@ -388,6 +671,24 @@ def analyze_structured_corpus(
                 "by_section": sec_w,
             })
         speakers_out.sort(key=lambda x: -x["words"])
+        for sp in speakers_out[:8]:
+            toks = spk_toks_map.get(sp["name"], [])
+            sc = Counter(toks)
+            top_c = [
+                [disp_by_word.get(w, w), c]
+                for w, c in sc.most_common()
+                if pos_by_word.get(w) in ("NOMEN", "VERB", "ADJEKTIV") and len(w) >= 3
+            ][:6]
+            char_profiles.append({
+                "speaker": sp["name"],
+                "words": sp["words"],
+                "pct": sp["pct"],
+                "repliken": sp["repliken"],
+                "avg_replik": sp["avg_replik"],
+                "by_section": sp["by_section"],
+                "ttr": round(len(sc) / max(1, len(toks)) * 100, 1),
+                "top_words": top_c,
+            })
 
     default_motifs = [r[0] for r in words_compact if r[6] == "NOMEN" and len(r[1]) >= 4][:5]
     if len(default_motifs) < 4:
@@ -434,14 +735,16 @@ def analyze_structured_corpus(
             "by_sub": {k: {"tokens": v, "pct": round(v / N * 100, 2)} for k, v in sub_tok.most_common()},
         },
         "speakers": speakers_out[:20],
+        "char_profiles": char_profiles,
         "bigrams": bigrams_dialog,
         "bigrams_stage": bigrams_stage,
         "keyness_by_section": keyness_by_section,
-        "zipf": compute_zipf([r[2] for r in words_compact]),
+        "zipf": compute_zipf([r[2] for r in words_compact], words_list=words_compact),
         "default_motifs": default_motifs,
         "words": words_compact[:32000],
     }
     _attach_grammar_curves(result, lang)
+    _enrich_analysis_metrics(result, token_stream=token_stream, full_words=words_compact)
     return result
 
 

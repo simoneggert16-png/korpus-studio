@@ -366,13 +366,158 @@ html, body {
   flex-wrap: wrap;
 }
 
-/* KPI Row */
+/* KPI Row (6 Cards: 3x2 Desktop, 2x3 Tablet) */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
-@media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 960px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Auto Insights Row */
+.insights-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 900px) { .insights-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.insight-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--slate);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.insight-card:first-child { border-left-color: var(--accent); }
+.insight-card:nth-child(2) { border-left-color: var(--amber); }
+.insight-card:nth-child(3) { border-left-color: var(--teal); }
+.insight-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.insight-text {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+/* Sub-POS chips */
+.subpos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.subpos-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+.subpos-name { color: var(--ink-secondary); font-weight: 500; }
+.subpos-val { font-family: var(--font-mono); color: var(--ink); font-size: 11.5px; white-space: nowrap; }
+
+/* Two equal columns helper */
+.two-col-eq {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+@media (min-width: 960px) { .two-col-eq { grid-template-columns: 1fr 1fr; } }
+
+/* Character Vocabulary Profiles */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.char-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.char-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.char-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+.char-stat { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 8px; }
+.char-words { display: flex; flex-wrap: wrap; gap: 5px; }
+.char-pill {
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.char-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Glossary Grid inside Modal */
+.glossary-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+@media (min-width: 720px) { .glossary-list { grid-template-columns: 1fr 1fr; } }
+.glossary-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.glossary-term {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.glossary-kid {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+.glossary-pro {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* Compound / longest words chips */
+.comp-row {
+  display: grid;
+  grid-template-columns: 24px 1fr 62px 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.comp-row:last-child { border-bottom: none; }
+.comp-row:hover { background: var(--bg); }
 
 .kpi-card {
   background: var(--surface);
