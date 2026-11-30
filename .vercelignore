@@ -1,0 +1,9 @@
+/abgabe/
+/cache/
+/static/
+__pycache__/
+*.pyc
+*.bat
+/server.py
+/README.md
+/.git/

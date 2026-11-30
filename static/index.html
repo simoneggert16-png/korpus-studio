@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KorpusStudio – Literarische Korpusanalyse</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+  <!-- Top Navigation & Live Book Search -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" id="brand-home">
+        <span class="brand-mark"></span>
+        <span class="brand-name">KorpusStudio</span>
+        <span class="brand-sub">Literarische Wortstatistik</span>
+      </a>
+
+      <div class="search-wrap" id="search-wrap">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-muted);flex-shrink:0">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="book-search-input" type="search" autocomplete="off"
+                 placeholder="Buch oder Autor suchen (z. B. Faust, Jules Verne, Moby-Dick, Kafka)..." />
+          <span class="search-kbd">/</span>
+        </div>
+        <div id="search-dropdown" class="search-dropdown" role="listbox"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn" id="btn-open-library">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          Bibliothek
+        </button>
+        <button class="btn" id="btn-open-upload">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          EPUB / PDF / Word
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Curated Quick Access Strip -->
+  <nav class="quick-strip" aria-label="Schnellwahl Schullektüren">
+    <div class="quick-strip-inner" id="quick-strip">
+      <span class="quick-label">Direkt analysieren:</span>
+      <button class="quick-chip active" data-source="preset" data-id="duerrenmatt-besuch">Der Besuch der alten Dame</button>
+      <button class="quick-chip" data-source="dracor" data-corpus="ger" data-id="goethe-faust-eine-tragoedie">Faust I (Goethe)</button>
+      <button class="quick-chip" data-source="dracor" data-corpus="ger" data-id="buechner-woyzeck">Woyzeck (Büchner)</button>
+      <button class="quick-chip" data-source="textgrid" data-id="textgrid:4bnz0.0" data-author="Franz Kafka">Die Verwandlung (Kafka)</button>
+      <button class="quick-chip" data-source="textgrid" data-id="textgrid:4k801.0" data-author="Jules Verne">Mittelpunkt der Erde (Verne)</button>
+      <button class="quick-chip" data-source="gutenberg" data-id="2701" data-author="Herman Melville">Moby-Dick (Melville)</button>
+      <button class="quick-chip" data-source="dracor" data-corpus="shake" data-id="hamlet">Hamlet (Shakespeare)</button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <div id="status-bar" class="status-bar" role="status"></div>
+
+    <!-- Active Book Header -->
+    <section class="book-header" id="book-header">
+      <div>
+        <div class="book-kicker" id="book-kicker">Referenzanalyse</div>
+        <h1 class="book-title" id="book-title">Lade Analyse...</h1>
+        <p class="book-author" id="book-author"></p>
+      </div>
+      <div class="book-actions">
+        <button class="btn" id="btn-export-csv">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Excel-CSV exportieren
+        </button>
+        <button class="btn btn-primary" id="btn-print">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Drucken / PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 Key Figures -->
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Wörter gesamt (Tokens)</div>
+        <div class="kpi-value" id="kpi-tokens">–</div>
+        <div class="kpi-sub" id="kpi-tokens-sub">–</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Inhaltswörter (Nomen, Verben, Adj.)</div>
+        <div class="kpi-value" id="kpi-content">–</div>
+        <div class="kpi-sub" id="kpi-content-sub">ohne Partikeln &amp; Pronomen</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Wortschatz (Types &amp; TTR)</div>
+        <div class="kpi-value" id="kpi-types">–</div>
+        <div class="kpi-sub" id="kpi-types-sub">–</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Zipf-Anpassung (Sprachgesetz)</div>
+        <div class="kpi-value" id="kpi-zipf">–</div>
+        <div class="kpi-sub" id="kpi-zipf-sub">–</div>
+      </div>
+    </section>
+
+    <!-- Section 1: Swiss Word-Class Architecture -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Wortarten-Architektur (Schweizer Schulgrammatik)</h2>
+          <p class="panel-sub">Trennung von Inhaltswörtern (Nomen, Vollverben, Adjektive) und Funktionswörtern (Pronomen, Artikel, Partikeln, Hilfsverben)</p>
+        </div>
+      </div>
+      <div id="pos-bars" class="pos-bars-wrap"></div>
+      <div id="pos-legend" class="pos-legend"></div>
+      <div class="explain-box" id="pos-explain"></div>
+    </section>
+
+    <!-- Section 2: Hero Interactive Motif & Word Progression Chart -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Leitmotiv- und Wortverlauf durch das Werk</h2>
+          <p class="panel-sub">Normalisierte Häufigkeit pro 1'000 Wörter je Akt oder Werkabschnitt – beliebige Wörter unten hinzufügen oder in den Listen anklicken</p>
+        </div>
+      </div>
+      <div class="motif-controls">
+        <form class="motif-input-wrap" id="motif-form">
+          <input id="motif-input" type="text" placeholder="Wort hinzufügen (z. B. Schuld, Mord)..." />
+          <button type="submit" class="btn btn-sm btn-accent">Hinzufügen</button>
+        </form>
+        <div id="motif-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div class="svg-chart-wrap" id="motif-chart"></div>
+    </section>
+
+    <!-- Section 3: Top Nomen / Vollverben / Adjektive (Zero Partikeln & Pronomen!) -->
+    <section class="nva-grid" id="nva-grid">
+      <div class="nva-col">
+        <div class="nva-col-head">
+          <h3 class="nva-col-title" style="color:var(--accent)">Top 12 Nomen</h3>
+          <span class="mono" style="font-size:12px;color:var(--ink-muted)" id="nva-nomen-meta">–</span>
+        </div>
+        <div class="nva-list" id="nva-nomen-list"></div>
+      </div>
+      <div class="nva-col">
+        <div class="nva-col-head">
+          <h3 class="nva-col-title" style="color:var(--amber)">Top 12 Vollverben</h3>
+          <span class="mono" style="font-size:12px;color:var(--ink-muted)" id="nva-verb-meta">–</span>
+        </div>
+        <div class="nva-list" id="nva-verb-list"></div>
+      </div>
+      <div class="nva-col">
+        <div class="nva-col-head">
+          <h3 class="nva-col-title" style="color:var(--slate)">Top 12 Adjektive</h3>
+          <span class="mono" style="font-size:12px;color:var(--ink-muted)" id="nva-adj-meta">–</span>
+        </div>
+        <div class="nva-list" id="nva-adj-list"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete Searchable Word Table with POS Filters -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Vollständige Wortfrequenztabelle</h2>
+          <p class="panel-sub">Standardmässig auf Inhaltswörter (Nomen, Vollverben, Adjektive) gefiltert – Partikeln und Pronomen lassen sich per Klick ein- oder ausblenden</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" id="pos-filter-pills">
+          <button class="pill active" data-pos="CONTENT">Inhaltswörter (N+V+A)</button>
+          <button class="pill" data-pos="NOMEN">Nur Nomen</button>
+          <button class="pill" data-pos="VERB">Nur Vollverben</button>
+          <button class="pill" data-pos="ADJEKTIV">Nur Adjektive</button>
+          <button class="pill" data-pos="PRONOMEN">Pronomen &amp; Artikel</button>
+          <button class="pill" data-pos="PARTIKEL">Partikeln</button>
+          <button class="pill" data-pos="ALL">Alle Wörter</button>
+        </div>
+        <input id="table-search" class="table-search" type="search" placeholder="In Wortliste suchen..." />
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead id="word-thead"></thead>
+          <tbody id="word-tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="table-info">–</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="btn-prev-page">Zurück</button>
+          <button class="btn btn-sm" id="btn-next-page">Weiter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Keyness (G²) by Section / Act -->
+    <section class="panel" id="keyness-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Statistische Schlüsselwörter je Akt / Abschnitt (Log-Likelihood G²)</h2>
+          <p class="panel-sub">Wörter, die in einem bestimmten Werkteil statistisch signifikant häufiger auftreten als im restlichen Buch (G² &gt; 6,63 entspricht p &lt; 0,01)</p>
+        </div>
+      </div>
+      <div class="keyness-grid" id="keyness-grid"></div>
+    </section>
+
+    <!-- Section 6: Speakers (if Drama) & Grammar / Bigrams -->
+    <section class="two-col">
+      <div class="panel" id="speakers-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" id="speakers-title">Figuren-Redeanteile</h2>
+            <p class="panel-sub" id="speakers-sub">Gesprochene Wörter, Anteil und durchschnittliche Repliklänge</p>
+          </div>
+        </div>
+        <div id="speakers-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Pronomen, Modalverben &amp; Wortpaare</h2>
+            <p class="panel-sub">Grammatische Perspektive und häufigste inhaltliche Bigramme</p>
+          </div>
+        </div>
+        <div id="grammar-box" style="margin-bottom:20px;"></div>
+        <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;border-top:1px solid var(--border);padding-top:14px;">Häufigste inhaltliche Wortpaare (Bigramme)</h3>
+        <div id="bigrams-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Library Catalog Browser -->
+  <div class="modal-backdrop" id="library-modal" role="dialog" aria-modal="true" aria-labelledby="library-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="library-title">Freie Literatur-Bibliothek (125'000+ gemeinfreie Werke)</h3>
+          <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">DraCor (3'520+ Dramen DE/EN/FR) · TextGrid (50'000+ dt. Werke) · Project Gutenberg (75'000+ Bücher) · Wikisource (DE/EN/FR)</div>
+        </div>
+        <button class="btn btn-sm" id="btn-close-library">Schliessen</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <div class="lib-tabs" id="lib-tabs" style="margin-bottom:0;border-bottom:none;padding-bottom:0;">
+          <button class="pill active" data-libtab="schullektueren">Schullektüren Deutsch</button>
+          <button class="pill" data-libtab="romane_novellen">Romane &amp; Novellen (DE)</button>
+          <button class="pill" data-libtab="abenteuer_welt">Abenteuer &amp; Weltklassiker</button>
+          <button class="pill" data-libtab="dracor_ger">Alle deutschen Dramen</button>
+        </div>
+        <input id="lib-filter" class="table-search" style="width:200px" type="search" placeholder="In Kategorie filtern..." />
+      </div>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Upload EPUB / PDF / DOCX / TXT or Paste Text -->
+  <div class="modal-backdrop" id="upload-modal" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="upload-title">Eigenes Buch (EPUB / PDF / Word) oder Text analysieren</h3>
+        <button class="btn btn-sm" id="btn-close-upload">Schliessen</button>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept=".epub,.pdf,.docx,.txt,.md" hidden />
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);margin-bottom:6px">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+        <div style="font-weight:500;font-size:14px;">EPUB-E-Book, PDF-, Word- (.docx) oder Textdatei ablegen oder klicken</div>
+        <div style="font-size:12.5px;color:var(--ink-muted);margin-top:4px;">Ideal für moderne urheberrechtlich geschützte Bücher (z. B. Eragon, Harry Potter, Der Vorleser) oder Schülertexte – 100 % lokale Auswertung</div>
+      </div>
+
+      <div style="text-align:center;margin:14px 0 4px;font-size:12px;color:var(--ink-muted);">oder Text direkt einfügen</div>
+      <div class="form-group">
+        <label for="paste-title">Titel des Werks / Textes</label>
+        <input id="paste-title" type="text" placeholder="z. B. Der Vorleser – Kapitel 1" />
+      </div>
+      <div class="form-group">
+        <label for="paste-text">Textinhalt</label>
+        <textarea id="paste-text" rows="5" placeholder="Beliebigen deutschen Text hier einfügen..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn" id="btn-cancel-upload">Abbrechen</button>
+        <button class="btn btn-accent" id="btn-run-paste">Text jetzt analysieren</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
