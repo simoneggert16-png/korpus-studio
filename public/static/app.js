@@ -914,19 +914,30 @@ function renderSpeakersAndProfiles() {
   }
 
   let ptsSvg = "";
+  const placedLabels = [];
   top10.forEach((s, i) => {
     const cx = xS(s.repliken || 1);
     const cy = yS(s.avg_replik || 1);
     const rad = Math.max(5.5, Math.min(16, Math.sqrt(s.words / maxW) * 15));
     const col = SERIES_COLORS[i % SERIES_COLORS.length];
     const shortN = s.name.length > 13 ? s.name.slice(0, 12) + "…" : s.name;
-    const lblX = cx > W - 115 ? cx - rad - 4 : cx + rad + 4;
-    const anchor = cx > W - 115 ? "end" : "start";
+    const lblX = cx > W - 125 ? cx - rad - 5 : cx + rad + 5;
+    const anchor = cx > W - 125 ? "end" : "start";
+    let lblY = cy + 3.5;
+    if (i < 6) {
+      for (const prev of placedLabels) {
+        if (Math.abs(prev.x - lblX) < 110 && Math.abs(prev.y - lblY) < 13) {
+          lblY = lblY < prev.y ? prev.y - 14 : prev.y + 14;
+        }
+      }
+      lblY = Math.max(padT + 10, Math.min(H - padB - 6, lblY));
+      placedLabels.push({ x: lblX, y: lblY });
+    }
     ptsSvg += `
       <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="0.78" stroke="#FFFFFF" stroke-width="1.5">
         <title>${escapeHtml(s.name)}: ${fmtInt(s.words)} Wörter (${fmtDec(s.pct, 1)} %) · ${fmtInt(s.repliken)} Repliken · Ø ${fmtDec(s.avg_replik, 1)} W/Replik</title>
       </circle>
-      ${i < 6 ? `<text x="${lblX.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="500" fill="#18181B">${escapeHtml(shortN)}</text>` : ""}`;
+      ${i < 6 ? `<text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="500" fill="#18181B">${escapeHtml(shortN)}</text>` : ""}`;
   });
 
   scatterEl.innerHTML = `

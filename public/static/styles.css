@@ -407,7 +407,7 @@ html, body {
 /* Sub-POS chips */
 .subpos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
   gap: 8px;
   margin-top: 14px;
   padding-top: 14px;
@@ -423,9 +423,10 @@ html, body {
   align-items: baseline;
   gap: 8px;
   font-size: 12px;
+  min-width: 0;
 }
-.subpos-name { color: var(--ink-secondary); font-weight: 500; }
-.subpos-val { font-family: var(--font-mono); color: var(--ink); font-size: 11.5px; white-space: nowrap; }
+.subpos-name { color: var(--ink-secondary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subpos-val { font-family: var(--font-mono); color: var(--ink); font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
 
 /* Two equal columns helper */
 .two-col-eq {
